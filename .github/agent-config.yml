@@ -1,0 +1,138 @@
+# ============================================================================
+# GitHub Agent Workflows - Central Configuration
+# Built on GitHub Agentic Workflows (gh-aw) using Copilot Coding Agent
+# Inspired by Peli's Agent Factory: specialized agents > monolithic systems
+# Drop this .github/ folder into any Node.js/React project
+# ============================================================================
+
+# Engine Configuration
+# The AI engine is configured per-workflow in the markdown frontmatter.
+# Default engine: copilot (GitHub Copilot Coding Agent)
+# Supported engines: copilot, claude, codex, gemini
+# No external API keys required when using copilot engine.
+engine:
+  default: copilot
+
+# Project Configuration
+# All fields below are OPTIONAL - agents auto-detect project structure.
+# Only set these if auto-detection gets it wrong or you want to override.
+#
+# Examples:
+#
+# Standard project (auto-detected, no config needed):
+#   project: {}
+#
+# Monorepo with multiple packages:
+#   project:
+#     root: "."
+#     package_manager: pnpm
+#     workspaces:
+#       - "packages/ui"
+#       - "packages/api"
+#       - "apps/web"
+#
+# Nested project (package.json not at root):
+#   project:
+#     root: "frontend"
+#     package_manager: yarn
+#
+# Custom source layout:
+#   project:
+#     source_dirs: ["client/src", "server/src", "shared"]
+#     test_dirs: ["client/tests", "server/tests"]
+#
+project:
+  # root: "."                        # Directory containing package.json (default: repo root)
+  # package_manager: auto            # auto | npm | yarn | pnpm | bun
+  # test_command: auto               # auto-detected from package.json scripts
+  # build_command: auto              # auto-detected from package.json scripts
+  # lint_command: auto               # auto-detected from package.json scripts
+  # source_dirs: auto                # auto-detected from file structure
+  # test_dirs: auto                  # auto-detected from file structure
+  # workspaces: []                   # For monorepos: list of workspace paths to analyze
+  ignore_patterns:
+    - "node_modules"
+    - "dist"
+    - "build"
+    - ".next"
+    - "coverage"
+
+# Agent Workflows
+# Each agent is defined as a markdown file in .github/workflows/
+# Workflows are compiled to .lock.yml via: gh aw compile
+# Enable/disable by adding or removing the .md files
+agents:
+  code_quality:
+    workflow: agent-code-quality.md
+    schedule: "0 6 * * 1-5" # Weekdays at 6 AM UTC
+    description: "Analyzes code for performance, React anti-patterns, code smells, accessibility"
+
+  security_audit:
+    workflow: agent-security-audit.md
+    schedule: "0 */6 * * *" # Every 6 hours
+    description: "Scans for XSS, injection, secrets, dependency CVEs"
+
+  test_autohealer:
+    workflow: agent-test-autohealer.md
+    trigger: workflow_run (on CI failure)
+    description: "Diagnoses and auto-fixes test failures"
+
+  pr_reviewer:
+    workflow: agent-pr-reviewer.md
+    trigger: pull_request
+    description: "AI code review for correctness, performance, security, a11y"
+
+  dependency_guardian:
+    workflow: agent-dependency-guardian.md
+    schedule: "0 8 * * 1" # Mondays at 8 AM UTC
+    description: "Updates dependencies, checks licenses, validates with tests"
+
+  issue_triage:
+    workflow: agent-issue-triage.md
+    trigger: issues (opened)
+    description: "Auto-labels, categorizes, assigns priority"
+
+  perf_budget:
+    workflow: agent-perf-budget.md
+    schedule: "0 7 * * 3" # Wednesdays at 7 AM UTC
+    description: "Monitors bundle sizes, React rendering patterns"
+
+  doc_sync:
+    workflow: agent-doc-sync.md
+    schedule: "0 10 * * 3" # Wednesdays at 10 AM UTC
+    description: "Detects documentation drift, generates JSDoc"
+
+  coverage_booster:
+    workflow: agent-coverage-booster.md
+    schedule: "0 7 * * 2,4" # Tuesdays and Thursdays at 7 AM UTC
+    description: "Generates tests for uncovered code"
+
+  release_notes:
+    workflow: agent-release-notes.md
+    trigger: push (tags v*)
+    description: "Auto-generates changelogs and draft releases"
+
+  chatops:
+    workflow: agent-chatops.md
+    trigger: issue_comment (/agent)
+    description: "Interactive /agent commands from comments"
+
+  stale_cleanup:
+    workflow: agent-stale-cleanup.md
+    schedule: "0 6 * * 0" # Sundays at 6 AM UTC
+    description: "Cleans up old agent branches, PRs, and issues"
+
+  meta_monitor:
+    workflow: agent-meta-monitor.md
+    schedule: "0 9 * * 1" # Mondays at 9 AM UTC
+    description: "Weekly health report for all agent workflows"
+
+# Branch Configuration
+branches:
+  default: main
+  agent_prefix: "agent/" # All agent branches use this prefix
+
+# PR Configuration
+pull_requests:
+  labels: ["automated", "agent"]
+  max_open_agent_prs: 10
